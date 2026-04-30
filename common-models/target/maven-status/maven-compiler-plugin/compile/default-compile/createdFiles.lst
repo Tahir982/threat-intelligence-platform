@@ -1,0 +1,4 @@
+com\threatintelligence\models\IOC.class
+com\threatintelligence\models\EnrichedIOC.class
+com\threatintelligence\models\RawThreatReport.class
+com\threatintelligence\models\ThreatEventLog.class

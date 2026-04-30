@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Threat Intelligence Dashboard</title>
+    <style>
+        :root {
+            --ink: #18202b;
+            --muted: #647084;
+            --line: #d7dde6;
+            --panel: #ffffff;
+            --page: #eef2f6;
+            --teal: #067a7a;
+            --blue: #1d4f91;
+            --amber: #b36b00;
+            --red: #b42318;
+            --green: #167347;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            color: var(--ink);
+            background: var(--page);
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        header {
+            background: #17212f;
+            color: #ffffff;
+            padding: 18px 28px;
+            border-bottom: 4px solid var(--teal);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 0;
+        }
+
+        header p {
+            margin: 6px 0 0;
+            color: #c9d2df;
+            font-size: 14px;
+        }
+
+        main {
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            min-height: 38px;
+            border: 1px solid #0f5d68;
+            background: var(--teal);
+            color: #ffffff;
+            padding: 8px 13px;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        button.secondary {
+            background: #ffffff;
+            color: var(--ink);
+            border-color: var(--line);
+        }
+
+        button:disabled {
+            cursor: wait;
+            opacity: .65;
+        }
+
+        .status {
+            color: var(--muted);
+            font-size: 14px;
+            min-height: 20px;
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(150px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .metric {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 16px;
+            min-height: 96px;
+        }
+
+        .metric span {
+            display: block;
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .metric strong {
+            font-size: 30px;
+            line-height: 1;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1.25fr .75fr;
+            gap: 18px;
+            align-items: start;
+        }
+
+        section {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        section h2 {
+            margin: 0;
+            padding: 14px 16px;
+            font-size: 16px;
+            border-bottom: 1px solid var(--line);
+            background: #f8fafc;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 760px;
+        }
+
+        th,
+        td {
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid #e7ebf0;
+            font-size: 14px;
+            vertical-align: top;
+        }
+
+        th {
+            color: var(--muted);
+            font-size: 12px;
+            text-transform: uppercase;
+            background: #fbfcfe;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            min-width: 72px;
+            justify-content: center;
+            border-radius: 999px;
+            padding: 4px 9px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .critical { background: var(--red); }
+        .high { background: #c2410c; }
+        .medium { background: var(--amber); }
+        .low { background: var(--green); }
+
+        .side {
+            display: grid;
+            gap: 18px;
+        }
+
+        .chart {
+            padding: 14px 16px 18px;
+            display: grid;
+            gap: 12px;
+        }
+
+        .bar-row {
+            display: grid;
+            grid-template-columns: 92px 1fr 36px;
+            gap: 10px;
+            align-items: center;
+            font-size: 13px;
+        }
+
+        .bar-track {
+            height: 12px;
+            border-radius: 999px;
+            background: #edf1f5;
+            overflow: hidden;
+        }
+
+        .bar {
+            height: 100%;
+            width: 0;
+            background: var(--blue);
+            border-radius: 999px;
+        }
+
+        .list {
+            padding: 8px 16px 16px;
+            display: grid;
+            gap: 10px;
+        }
+
+        .list-item {
+            border-bottom: 1px solid #e7ebf0;
+            padding-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .list-item:last-child {
+            border-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .empty {
+            padding: 18px 16px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        @media (max-width: 900px) {
+            main {
+                padding: 18px;
+            }
+
+            .toolbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .metrics,
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>Threat Intelligence Dashboard</h1>
+    <p>Ingestion, extraction, validation, ranking, persistence, and analytics</p>
+</header>
+
+<main>
+    <div class="toolbar">
+        <div class="status" id="status">Loading analytics...</div>
+        <div class="toolbar-actions">
+            <button id="sampleBtn" type="button">Submit Sample Threat</button>
+            <button id="refreshBtn" class="secondary" type="button">Refresh</button>
+        </div>
+    </div>
+
+    <div class="metrics">
+        <div class="metric">
+            <span>Total threats</span>
+            <strong id="totalThreats">0</strong>
+        </div>
+        <div class="metric">
+            <span>High or critical</span>
+            <strong id="highThreats">0</strong>
+        </div>
+        <div class="metric">
+            <span>Critical alerts</span>
+            <strong id="criticalThreats">0</strong>
+        </div>
+        <div class="metric">
+            <span>Latest top score</span>
+            <strong id="topScore">0</strong>
+        </div>
+    </div>
+
+    <div class="grid">
+        <section>
+            <h2>Ranked Threats</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Indicator</th>
+                        <th>Type</th>
+                        <th>Score</th>
+                        <th>Level</th>
+                        <th>Category</th>
+                        <th>Last Seen</th>
+                    </tr>
+                    </thead>
+                    <tbody id="threatRows"></tbody>
+                </table>
+            </div>
+            <div class="empty" id="emptyThreats" hidden>No threats stored yet.</div>
+        </section>
+
+        <div class="side">
+            <section>
+                <h2>Severity Breakdown</h2>
+                <div class="chart" id="severityChart"></div>
+            </section>
+
+            <section>
+                <h2>Active Alerts</h2>
+                <div class="list" id="alerts"></div>
+            </section>
+
+            <section>
+                <h2>Recent Pipeline Logs</h2>
+                <div class="list" id="logs"></div>
+            </section>
+        </div>
+    </div>
+</main>
+
+<script>
+    const statusEl = document.getElementById('status');
+    const sampleBtn = document.getElementById('sampleBtn');
+    const refreshBtn = document.getElementById('refreshBtn');
+
+    refreshBtn.addEventListener('click', loadDashboard);
+    sampleBtn.addEventListener('click', submitSample);
+
+    async function requestJson(url, options) {
+        const response = await fetch(url, options);
+        if (!response.ok) {
+            throw new Error(`${response.status} ${response.statusText}`);
+        }
+        return response.json();
+    }
+
+    async function submitSample() {
+        sampleBtn.disabled = true;
+        statusEl.textContent = 'Submitting sample threat to ingestion-service...';
+        try {
+            await requestJson('http://localhost:8081/api/threats/sample', { method: 'POST' });
+            statusEl.textContent = 'Sample queued. Refreshing analytics shortly...';
+            setTimeout(loadDashboard, 2500);
+        } catch (error) {
+            statusEl.textContent = `Sample submit failed: ${error.message}`;
+        } finally {
+            sampleBtn.disabled = false;
+        }
+    }
+
+    async function loadDashboard() {
+        refreshBtn.disabled = true;
+        statusEl.textContent = 'Loading analytics...';
+        try {
+            const [summary, threats, alerts, logs] = await Promise.all([
+                requestJson('/api/analytics/summary'),
+                requestJson('/api/analytics/ranked-threats'),
+                requestJson('/api/analytics/alerts'),
+                requestJson('/api/analytics/logs')
+            ]);
+
+            renderSummary(summary, threats);
+            renderThreats(threats);
+            renderSeverityChart(summary.severityBreakdown || {});
+            renderAlerts(alerts);
+            renderLogs(logs);
+            statusEl.textContent = `Last refreshed ${new Date().toLocaleTimeString()}`;
+        } catch (error) {
+            statusEl.textContent = `Analytics unavailable: ${error.message}`;
+        } finally {
+            refreshBtn.disabled = false;
+        }
+    }
+
+    function renderSummary(summary, threats) {
+        document.getElementById('totalThreats').textContent = summary.totalThreats || 0;
+        document.getElementById('highThreats').textContent = summary.highOrCriticalThreats || 0;
+        document.getElementById('criticalThreats').textContent = summary.criticalThreats || 0;
+        document.getElementById('topScore').textContent = threats.length ? threats[0].severityScore : 0;
+    }
+
+    function renderThreats(threats) {
+        const tbody = document.getElementById('threatRows');
+        const empty = document.getElementById('emptyThreats');
+        tbody.innerHTML = '';
+        empty.hidden = threats.length > 0;
+
+        threats.forEach(threat => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${escapeHtml(threat.value)}</strong><div class="muted">${escapeHtml(threat.source || '')}</div></td>
+                <td>${escapeHtml(threat.type)}</td>
+                <td>${threat.severityScore}</td>
+                <td><span class="pill ${levelClass(threat.severityLevel)}">${escapeHtml(threat.severityLevel)}</span></td>
+                <td>${escapeHtml(threat.threatCategory || '')}</td>
+                <td>${formatDate(threat.lastSeen)}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function renderSeverityChart(breakdown) {
+        const chart = document.getElementById('severityChart');
+        const entries = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'].map(level => [level, breakdown[level] || 0]);
+        const max = Math.max(1, ...entries.map(([, count]) => count));
+        chart.innerHTML = '';
+
+        entries.forEach(([level, count]) => {
+            const row = document.createElement('div');
+            row.className = 'bar-row';
+            row.innerHTML = `
+                <span>${level}</span>
+                <div class="bar-track"><div class="bar" style="width:${(count / max) * 100}%"></div></div>
+                <strong>${count}</strong>
+            `;
+            chart.appendChild(row);
+        });
+    }
+
+    function renderAlerts(alerts) {
+        const list = document.getElementById('alerts');
+        list.innerHTML = '';
+        if (!alerts.length) {
+            list.innerHTML = '<div class="muted">No high-severity alerts.</div>';
+            return;
+        }
+        alerts.slice(0, 5).forEach(alert => {
+            const item = document.createElement('div');
+            item.className = 'list-item';
+            item.innerHTML = `<strong>${escapeHtml(alert.value)}</strong><div class="muted">${escapeHtml(alert.recommendation || '')}</div>`;
+            list.appendChild(item);
+        });
+    }
+
+    function renderLogs(logs) {
+        const list = document.getElementById('logs');
+        list.innerHTML = '';
+        if (!logs.length) {
+            list.innerHTML = '<div class="muted">No pipeline logs yet.</div>';
+            return;
+        }
+        logs.slice(0, 6).forEach(log => {
+            const item = document.createElement('div');
+            item.className = 'list-item';
+            item.innerHTML = `<strong>${escapeHtml(log.eventType)}</strong><div>${escapeHtml(log.message)}</div><div class="muted">${formatDate(log.createdAt)}</div>`;
+            list.appendChild(item);
+        });
+    }
+
+    function levelClass(level) {
+        return String(level || 'LOW').toLowerCase();
+    }
+
+    function formatDate(value) {
+        if (!value) {
+            return '';
+        }
+        return new Date(value).toLocaleString();
+    }
+
+    function escapeHtml(value) {
+        return String(value || '').replace(/[&<>"']/g, char => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#039;'
+        }[char]));
+    }
+
+    loadDashboard();
+</script>
+</body>
+</html>

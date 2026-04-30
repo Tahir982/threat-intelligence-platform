@@ -1,0 +1,4 @@
+com\threatintelligence\queryanalyticsservice\repository\AnalyticsThreatRepository.class
+com\threatintelligence\queryanalyticsservice\AnalyticsController.class
+com\threatintelligence\queryanalyticsservice\repository\AnalyticsThreatLogRepository.class
+com\threatintelligence\queryanalyticsservice\QueryAnalyticsServiceApplication.class

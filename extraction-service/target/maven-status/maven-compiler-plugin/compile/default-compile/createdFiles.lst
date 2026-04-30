@@ -1,0 +1,4 @@
+com\threatintelligence\extractionservice\ExtractionController.class
+com\threatintelligence\extractionservice\ExtractionServiceApplication.class
+com\threatintelligence\extractionservice\KafkaConsumerService.class
+com\threatintelligence\extractionservice\IOCExtractionService.class

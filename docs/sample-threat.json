@@ -1,0 +1,15 @@
+{
+  "source": "manual-viva-demo",
+  "title": "Phishing campaign with command-and-control indicators",
+  "description": "Analysts observed login lures redirecting users to bad-login.example and command traffic from 185.199.110.153.",
+  "rawText": "Payload hash 44d88612fea8a8f36de82e1278abb02f contacted http://bad-login.example/c2 during sandbox execution.",
+  "severityHint": "high",
+  "reporter": "SOC analyst",
+  "tags": ["phishing", "c2", "credential-theft"],
+  "indicators": {
+    "ip": "185.199.110.153",
+    "domain": "bad-login.example",
+    "md5": "44d88612fea8a8f36de82e1278abb02f",
+    "url": "http://bad-login.example/c2"
+  }
+}

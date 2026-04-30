@@ -1,0 +1,3 @@
+com\threatintelligence\ingestionservice\IngestionController.class
+com\threatintelligence\ingestionservice\KafkaProducerService.class
+com\threatintelligence\ingestionservice\IngestionServiceApplication.class

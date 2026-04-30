@@ -1,0 +1,5 @@
+com\threatintelligence\databaseservice\controller\DatabaseController.class
+com\threatintelligence\databaseservice\DatabaseConsumerService.class
+com\threatintelligence\databaseservice\repository\ThreatEventLogRepository.class
+com\threatintelligence\databaseservice\DatabaseServiceApplication.class
+com\threatintelligence\databaseservice\repository\EnrichedIOCRepository.class
